@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2f7d4a">
+<title>Packen wir's an! – Nachhaltigkeits-Quiz</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #20352a;
+        background:
+            radial-gradient(circle at top left, #dff5e6 0%, transparent 35%),
+            radial-gradient(circle at bottom right, #f5edc9 0%, transparent 35%),
+            #f4f8f5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .app {
+        width: 100%;
+        max-width: 760px;
+    }
+
+    .brand {
+        text-align: center;
+        margin-bottom: 16px;
+        color: #2f7d4a;
+        font-size: 1.05rem;
+        font-weight: bold;
+    }
+
+    .brand span {
+        font-size: 1.35rem;
+        margin-right: 5px;
+    }
+
+    .panel {
+        background: rgba(255,255,255,0.96);
+        border-radius: 28px;
+        padding: 34px;
+        box-shadow: 0 15px 45px rgba(31, 67, 45, 0.12);
+        border: 1px solid rgba(47,125,74,0.10);
+    }
+
+    .screen {
+        display: none;
+    }
+
+    .screen.active {
+        display: block;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: clamp(2rem, 7vw, 3.4rem);
+        margin: 0 0 12px;
+        color: #20352a;
+    }
+
+    h2 {
+        text-align: center;
+        font-size: clamp(1.35rem, 4vw, 1.9rem);
+        line-height: 1.35;
+        margin: 0 0 25px;
+    }
+
+    .earth {
+        text-align: center;
+        font-size: 3.2rem;
+        margin-bottom: 8px;
+    }
+
+    .intro {
+        text-align: center;
+        color: #64736a;
+        line-height: 1.6;
+        margin: 0 auto 28px;
+        max-width: 580px;
+        font-size: 1.05rem;
+    }
+
+    .difficulty-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+    }
+
+    .difficulty {
+        appearance: none;
+        border: 2px solid;
+        border-radius: 18px;
+        padding: 22px 12px;
+        background: #fff;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: bold;
+        transition: transform .15s ease, box-shadow .15s ease;
+        min-height: 120px;
+    }
+
+    .difficulty:hover,
+    .difficulty:active {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.10);
+    }
+
+    .difficulty.easy {
+        border-color: #79bf8c;
+        background: #f0faf2;
+        color: #24643a;
+    }
+
+    .difficulty.medium {
+        border-color: #e2bf50;
+        background: #fffaf0;
+        color: #80651a;
+    }
+
+    .difficulty.hard {
+        border-color: #dc8a8a;
+        background: #fff5f5;
+        color: #8c3434;
+    }
+
+    .difficulty .dot {
+        display: block;
+        font-size: 1.5rem;
+        margin-bottom: 8px;
+    }
+
+    .points {
+        display: block;
+        font-size: .83rem;
+        font-weight: normal;
+        margin-top: 5px;
+        opacity: .72;
+    }
+
+    .offline-note {
+        margin-top: 25px;
+        text-align: center;
+        color: #738077;
+        font-size: .9rem;
+        line-height: 1.5;
+    }
+
+    /* Karte */
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .difficulty-label {
+        font-weight: bold;
+        padding: 8px 13px;
+        border-radius: 999px;
+        font-size: .9rem;
+    }
+
+    .easy-label {
+        background: #e4f5e8;
+        color: #24643a;
+    }
+
+    .medium-label {
+        background: #fff1c7;
+        color: #80651a;
+    }
+
+    .hard-label {
+        background: #f8dddd;
+        color: #8c3434;
+    }
+
+    .small-button {
+        border: 0;
+        background: #edf2ee;
+        color: #365241;
+        padding: 9px 13px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .card-area {
+        perspective: 1200px;
+        margin: 10px auto 22px;
+        max-width: 520px;
+    }
+
+    .card {
+        min-height: 310px;
+        width: 100%;
+        border-radius: 25px;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform .55s ease;
+        cursor: pointer;
+    }
+
+    .card.flipped {
+        transform: rotateY(180deg);
+        cursor: default;
+    }
+
+    .card-face {
+        position: absolute;
+        inset: 0;
+        min-height: 310px;
+        border-radius: 25px;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 28px;
+        text-align: center;
+    }
+
+    .card-front {
+        background: linear-gradient(145deg, #2f7d4a, #1f5d36);
+        color: white;
+        box-shadow: 0 16px 35px rgba(31,93,54,.25);
+    }
+
+    .card-front .leaf {
+        font-size: 4.5rem;
+        margin-bottom: 10px;
+    }
+
+    .card-front h3 {
+        margin: 0 0 8px;
+        font-size: 1.7rem;
+    }
+
+    .card-front p {
+        margin: 0 0 22px;
+        opacity: .9;
+    }
+
+    .reveal-button {
+        border: 0;
+        border-radius: 12px;
+        padding: 13px 22px;
+        background: white;
+        color: #24643a;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .card-back {
+        background: white;
+        border: 2px solid #dce8df;
+        transform: rotateY(180deg);
+        align-items: stretch;
+        text-align: left;
+    }
+
+    .question-number {
+        color: #789083;
+        font-size: .82rem;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .question {
+        font-size: 1.35rem;
+        font-weight: bold;
+        line-height: 1.45;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .answers {
+        display: grid;
+        gap: 10px;
+    }
+
+    .answer {
+        width: 100%;
+        border: 2px solid #dce3de;
+        background: #fff;
+        border-radius: 12px;
+        padding: 13px 15px;
+        text-align: left;
+        cursor: pointer;
+        font-size: 1rem;
+        line-height: 1.35;
+        color: #26392e;
+        transition: .15s ease;
+    }
+
+    .answer:hover:not(:disabled) {
+        border-color: #4c9567;
+        background: #f3faf5;
+        transform: translateY(-1px);
+    }
+
+    .answer:disabled {
+        cursor: default;
+    }
+
+    .answer.correct {
+        border-color: #2e9b55;
+        background: #dff4e5;
+        color: #185d30;
+        font-weight: bold;
+    }
+
+    .answer.wrong {
+        border-color: #d65353;
+        background: #f9dddd;
+        color: #812c2c;
+    }
+
+    .feedback {
+        text-align: center;
+        min-height: 55px;
+        margin-top: 18px;
+        font-weight: bold;
+        line-height: 1.45;
+    }
+
+    .feedback.correct {
+        color: #238045;
+    }
+
+    .feedback.wrong {
+        color: #c43f3f;
+    }
+
+    .next-wrap {
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    .main-button {
+        border: 0;
+        border-radius: 13px;
+        padding: 13px 22px;
+        background: #2f7d4a;
+        color: white;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(47,125,74,.18);
+    }
+
+    .main-button:hover {
+        background: #266b3e;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    /* Ende */
+
+    .result-icon {
+        text-align: center;
+        font-size: 4rem;
+        margin-bottom: 10px;
+    }
+
+    .result-text {
+        text-align: center;
+        color: #65736b;
+        line-height: 1.6;
+        font-size: 1.05rem;
+    }
+
+    .button-row {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    @media (max-width: 650px) {
+        body {
+            padding: 10px;
+        }
+
+        .panel {
+            padding: 22px 16px;
+            border-radius: 22px;
+        }
+
+        .difficulty-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .difficulty {
+            min-height: 90px;
+            padding: 15px;
+        }
+
+        .difficulty .dot {
+            display: inline;
+            margin-right: 6px;
+        }
+
+        .card,
+        .card-face {
+            min-height: 440px;
+        }
+
+        .question {
+            font-size: 1.18rem;
+        }
+
+        .answer {
+            padding: 12px;
+            font-size: .95rem;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="brand">
+        <span>🌱</span> Packen wir's an!
+    </div>
+
+    <div class="panel">
+
+        <!-- START -->
+        <section id="startScreen" class="screen active">
+
+            <div class="earth">🌍</div>
+
+            <h1>Nachhaltigkeits-Quiz</h1>
+
+            <p class="intro">
+                Wählt zuerst den Schwierigkeitsgrad.
+                Danach wird eine Karte gezogen.
+                Deckt sie auf und beantwortet die Frage gemeinsam.
+            </p>
+
+            <div class="difficulty-grid">
+
+                <button class="difficulty easy" onclick="startGame('leicht')">
+                    <span class="dot">🟢</span>
+                    Leicht
+                    <span class="points">1 Punkt</span>
+                </button>
+
+                <button class="difficulty medium" onclick="startGame('mittel')">
+                    <span class="dot">🟡</span>
+                    Mittel
+                    <span class="points">2 Punkte</span>
+                </button>
+
+                <button class="difficulty hard" onclick="startGame('schwer')">
+                    <span class="dot">🔴</span>
+                    Schwer
+                    <span class="points">3 Punkte</span>
+                </button>
+
+            </div>
+
+            <div class="offline-note">
+                4 Antwortmöglichkeiten · keine dauerhafte Punkteanzeige<br>
+                Die Fragen sind direkt in dieser Website gespeichert.
+            </div>
+
+        </section>
+
+
+        <!-- QUIZ -->
+        <section id="quizScreen" class="screen">
+
+            <div class="topbar">
+
+                <span id="difficultyLabel" class="difficulty-label">
+                    🟢 Leicht
+                </span>
+
+                <button class="small-button" onclick="backToStart()">
+                    Andere Schwierigkeit
+                </button>
+
+            </div>
+
+            <div class="card-area">
+
+                <div id="questionCard" class="card">
+
+                    <!-- Vorderseite -->
+                    <div class="card-face card-front">
+
+                        <div class="leaf">🍃</div>
+
+                        <h3>Fragekarte</h3>
+
+                        <p>Decke die Karte auf!</p>
+
+                        <button
+                            id="revealButton"
+                            class="reveal-button"
+                            type="button">
+                            Karte aufdecken
+                        </button>
+
+                    </div>
+
+
+                    <!-- Rückseite -->
+                    <div class="card-face card-back">
+
+                        <div class="question-number">
+                            Nachhaltigkeits-Quiz
+                        </div>
+
+                        <div id="questionText" class="question"></div>
+
+                        <div id="answers" class="answers"></div>
+
+                        <div id="feedback" class="feedback"></div>
+
+                        <div class="next-wrap">
+                            <button
+                                id="nextButton"
+                                class="main-button hidden"
+                                type="button"
+                                onclick="nextQuestion()">
+                                Nächste Karte
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ENDE -->
+        <section id="endScreen" class="screen">
+
+            <div class="result-icon">🌍</div>
+
+            <h2>Alle Karten gespielt!</h2>
+
+            <p class="result-text">
+                Ihr habt alle Fragen dieser Schwierigkeitsstufe gespielt.
+                Wenn ihr weiterspielen möchtet, könnt ihr eine andere
+                Schwierigkeitsstufe auswählen.
+            </p>
+
+            <div class="button-row">
+
+                <button class="main-button" onclick="backToStart()">
+                    Neue Runde starten
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/*
+=========================================================
+PACKEN WIR'S AN! – NACHHALTIGKEITS-QUIZ
+100 FRAGEN
+=========================================================
+
+Leicht  = 1 Punkt
+Mittel  = 2 Punkte
+Schwer  = 3 Punkte
+
+Die Fragen werden zufällig gezogen.
+Eine Frage kommt innerhalb einer Runde nicht doppelt.
+Die Antwortmöglichkeiten werden zusätzlich zufällig
+gemischt, damit die richtige Lösung nicht immer an
+derselben Stelle steht.
+*/
+
+
+const questions = [
+
+/* =====================================================
+   LEICHT – 34 FRAGEN
+   ===================================================== */
+
+{
+    difficulty: "leicht",
+    q: "Was beschreibt der Begriff „Overshoot Day“?",
+    a: [
+        "Den Zeitpunkt, an dem die Menschheit die jährlich nachwachsenden Ressourcen der Erde aufgebraucht hat.",
+        "Den Tag, an dem weltweit besonders viele Naturkatastrophen auftreten.",
+        "Den Zeitpunkt, an dem alle Staaten ihre Klimaziele überprüfen.",
+        "Den Tag, an dem die weltweite Durchschnittstemperatur am höchsten ist."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche drei Bereiche sollen bei nachhaltiger Entwicklung miteinander in Einklang gebracht werden?",
+    a: [
+        "Wasser, Boden und Luft",
+        "Umwelt, Wirtschaft und Gesellschaft",
+        "Landwirtschaft, Verkehr und Industrie",
+        "Energie, Ernährung und Recycling"
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "leicht",
+    q: "Was bedeutet Nachhaltigkeit im grundlegenden Sinn?",
+    a: [
+        "Heute möglichst viele Rohstoffe zu verbrauchen, solange sie verfügbar sind.",
+        "Wirtschaftliches Wachstum grundsätzlich zu vermeiden.",
+        "So zu leben und zu wirtschaften, dass auch zukünftige Generationen gute Lebensbedingungen haben.",
+        "Naturschutz ausschließlich durch staatliche Verbote zu betreiben."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "leicht",
+    q: "Was misst der ökologische Fußabdruck?",
+    a: [
+        "Die Größe eines Menschen im Verhältnis zu seiner Umwelt.",
+        "Nur die Menge des CO₂, die ein Mensch mit dem Auto verursacht.",
+        "Nur den Wasserverbrauch eines Haushalts.",
+        "Wie viel biologisch nutzbare Fläche ein bestimmter Lebensstil beansprucht."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "leicht",
+    q: "Was ist virtuelles Wasser?",
+    a: [
+        "Wasser, das bei der Herstellung eines Produkts direkt oder indirekt benötigt wird.",
+        "Wasser, das ausschließlich in Computermodellen berechnet wird.",
+        "Regenwasser, das in künstlichen Seen gespeichert wird.",
+        "Wasser, das ausschließlich aus Meerwasser gewonnen wird."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "leicht",
+    q: "Wie viele Ziele für nachhaltige Entwicklung haben die Vereinten Nationen beschlossen?",
+    a: [
+        "10",
+        "17",
+        "20",
+        "25"
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "leicht",
+    q: "Welches Lebensmittel verursacht im Vergleich zu vielen pflanzlichen Lebensmitteln besonders hohe Treibhausgasemissionen?",
+    a: [
+        "Kartoffeln",
+        "Äpfel",
+        "Rindfleisch",
+        "Tomaten"
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche Ernährungsweise kann im Allgemeinen besonders viel CO₂ und Wasser einsparen?",
+    a: [
+        "Eine Ernährung mit möglichst vielen importierten Produkten.",
+        "Eine Ernährung mit besonders viel Rindfleisch.",
+        "Eine Ernährung mit möglichst vielen stark verarbeiteten Lebensmitteln.",
+        "Eine stärker pflanzenbasierte Ernährung."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "leicht",
+    q: "Warum können regionale und saisonale Lebensmittel klimafreundlicher sein?",
+    a: [
+        "Weil dadurch unter Umständen lange Transportwege und energieintensive Lagerung vermieden werden.",
+        "Weil regionale Lebensmittel grundsätzlich keinerlei Energie für ihre Herstellung benötigen.",
+        "Weil importierte Lebensmittel immer mit dem Flugzeug transportiert werden.",
+        "Weil saisonale Lebensmittel automatisch biologisch angebaut werden."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "leicht",
+    q: "Was versteht man unter Upcycling?",
+    a: [
+        "Abfälle vollständig zu verbrennen.",
+        "Aus alten oder scheinbar nutzlosen Materialien neue, höherwertige Produkte herzustellen.",
+        "Produkte ausschließlich gebraucht weiterzuverkaufen.",
+        "Neue Rohstoffe aus der Natur zu gewinnen."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche Energiequelle gehört zu den erneuerbaren Energien?",
+    a: [
+        "Braunkohle",
+        "Erdöl",
+        "Windenergie",
+        "Erdgas"
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "leicht",
+    q: "Was ist ein Plusenergiehaus?",
+    a: [
+        "Ein Haus, das ausschließlich mit Kohle beheizt wird.",
+        "Ein besonders großes Wohnhaus mit vielen Wohnungen.",
+        "Ein Haus, das überhaupt keine Energie verbraucht.",
+        "Ein Haus, das mehr Energie erzeugt, als seine Bewohner selbst verbrauchen."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche Maßnahme spart in einem Klassenraum Energie?",
+    a: [
+        "Das Licht auszuschalten, wenn es nicht benötigt wird.",
+        "Fenster dauerhaft auf Kipp zu lassen.",
+        "Elektrische Geräte möglichst lange im Stand-by zu lassen.",
+        "Den Raum regelmäßig bei geöffnetem Fenster zu heizen."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "leicht",
+    q: "Wie sollte man einen Klassenraum normalerweise kurz und energiesparend lüften?",
+    a: [
+        "Die Fenster dauerhaft gekippt lassen.",
+        "Kurzzeitig weit öffnen.",
+        "Nur die Tür einen Spalt öffnen.",
+        "Während des Unterrichts ständig ein Fenster offen halten."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche Verkehrsmittel gehören zum öffentlichen Nahverkehr?",
+    a: [
+        "Privates Auto und Motorrad",
+        "Fahrrad und Skateboard",
+        "Bus und Bahn",
+        "Privates Motorboot und Flugzeug"
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche Fortbewegungsart verursacht bei ihrer Nutzung keine direkten Abgase?",
+    a: [
+        "Dieselauto",
+        "Benzinmotorroller",
+        "Linienbus mit Verbrennungsmotor",
+        "Fahrradfahren"
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "leicht",
+    q: "Warum ist der Autoverkehr im Umfeld von Schulen problematisch?",
+    a: [
+        "Er kann zu mehr Verkehr, Luftbelastung und gefährlichen Situationen führen.",
+        "Er sorgt grundsätzlich für weniger Lärm als Fahrräder.",
+        "Er verhindert die Nutzung öffentlicher Verkehrsmittel vollständig.",
+        "Er reduziert automatisch den Energieverbrauch des Schulwegs."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche Maßnahme hilft, Einwegverpackungen in der Schule zu vermeiden?",
+    a: [
+        "Getränke ausschließlich in Einwegflaschen kaufen.",
+        "Wiederverwendbare Brotdosen und Trinkflaschen benutzen.",
+        "Lebensmittel möglichst einzeln in Plastikfolie verpacken.",
+        "Für jede Mahlzeit neues Einweggeschirr verwenden."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "leicht",
+    q: "Was ist Mikroplastik?",
+    a: [
+        "Eine besonders dünne Plastiktüte.",
+        "Ein Kunststoff, der ausschließlich in Fabriken vorkommt.",
+        "Sehr kleine Kunststoffteilchen, die unter anderem durch Zerfall größerer Plastikprodukte entstehen können.",
+        "Ein natürlicher Bestandteil von Meerwasser."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "leicht",
+    q: "Was kann passieren, wenn Meerestiere Plastik mit Nahrung verwechseln?",
+    a: [
+        "Sie können dadurch schneller wachsen.",
+        "Das Plastik wird vollständig verdaut und liefert Energie.",
+        "Es hat grundsätzlich keine Auswirkungen auf die Tiere.",
+        "Sie können krank werden, verhungern oder sterben."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "leicht",
+    q: "Warum sind verlorene Fischernetze problematisch?",
+    a: [
+        "Sie können noch lange weiter Tiere fangen und verletzen.",
+        "Sie lösen sich innerhalb weniger Stunden vollständig auf.",
+        "Sie verbessern dauerhaft die Lebensbedingungen von Fischen.",
+        "Sie verhindern grundsätzlich jede weitere Verschmutzung des Meeres."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "leicht",
+    q: "Was bedeutet Überfischung?",
+    a: [
+        "Wenn nur besonders große Fischarten gefangen werden.",
+        "Wenn mehr Fische gefangen werden, als sich die Bestände langfristig erholen können.",
+        "Wenn Fisch ausschließlich in Flüssen gefangen wird.",
+        "Wenn Fische nur für den privaten Verbrauch gefangen werden."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche Aussage über die Weltmeere trifft zu?",
+    a: [
+        "Sie bedecken nur einen kleinen Teil der Erdoberfläche.",
+        "Sie werden ausschließlich für die Fischerei genutzt.",
+        "Sie bedecken mehr als zwei Drittel der Erde.",
+        "Sie spielen für den Welthandel kaum eine Rolle."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "leicht",
+    q: "Wofür werden die Weltmeere unter anderem genutzt?",
+    a: [
+        "Nur zur Trinkwassergewinnung.",
+        "Nur für den Tourismus.",
+        "Nur für die Fischerei.",
+        "Für Handel, Fischerei, Tourismus und Energiegewinnung."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "leicht",
+    q: "Was ist eine mögliche Folge von Ölverschmutzungen im Meer?",
+    a: [
+        "Meerestiere und Vögel können geschädigt oder getötet werden.",
+        "Das Meerwasser wird automatisch sauberer.",
+        "Fische erhalten dadurch mehr Nahrung.",
+        "Die Artenvielfalt steigt kurzfristig dauerhaft an."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "leicht",
+    q: "Was ist das Ziel von Müllvermeidung?",
+    a: [
+        "Mehr Verpackungen zu produzieren.",
+        "Die Menge des entstehenden Abfalls möglichst zu verringern.",
+        "Müll möglichst weit zu transportieren.",
+        "Recycling grundsätzlich zu vermeiden."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "leicht",
+    q: "Was bedeutet Recycling?",
+    a: [
+        "Produkte grundsätzlich wegzuwerfen.",
+        "Rohstoffe ausschließlich neu aus der Natur zu gewinnen.",
+        "Abfälle so aufzubereiten, dass daraus wieder Materialien oder neue Produkte entstehen können.",
+        "Alle Abfälle zu verbrennen."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "leicht",
+    q: "Was ist eine Karikatur?",
+    a: [
+        "Eine wissenschaftliche Messmethode.",
+        "Eine genaue Landkarte.",
+        "Eine statistische Tabelle.",
+        "Eine Zeichnung, die ein Thema häufig überspitzt und kritisch darstellt."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "leicht",
+    q: "Welches Beispiel passt zum Thema nachhaltiger Konsum?",
+    a: [
+        "Gebrauchte Kleidung weiterverwenden.",
+        "Produkte grundsätzlich nach einmaliger Nutzung wegwerfen.",
+        "Möglichst viele Einwegprodukte kaufen.",
+        "Reparierbare Gegenstände durch neue ersetzen."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche Aussage beschreibt einen linearen Wirtschaftskreislauf am besten?",
+    a: [
+        "Rohstoffe werden immer vollständig wiederverwendet.",
+        "Rohstoffe werden gewonnen, Produkte hergestellt, genutzt und anschließend häufig entsorgt.",
+        "Produkte werden ausschließlich repariert.",
+        "Alle Materialien bleiben dauerhaft im selben Stoffkreislauf."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "leicht",
+    q: "Was bedeutet Biodiversität?",
+    a: [
+        "Die Menge des weltweiten Energieverbrauchs.",
+        "Die durchschnittliche Temperatur eines Lebensraums.",
+        "Die Vielfalt von Arten, Lebensräumen und Lebensgemeinschaften.",
+        "Die Anzahl der Menschen in einem Staat."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "leicht",
+    q: "Welche Aussage passt zum Thema „essbare Stadt“?",
+    a: [
+        "In Städten werden nur Zierpflanzen angebaut.",
+        "Landwirtschaft wird vollständig aus Städten verbannt.",
+        "Obst und Gemüse dürfen ausschließlich von großen Unternehmen angebaut werden.",
+        "Öffentliche oder gemeinschaftlich genutzte Flächen können für den Anbau von Lebensmitteln genutzt werden."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "leicht",
+    q: "Was ist ein Wasserspender in einer Schule im Zusammenhang mit Nachhaltigkeit?",
+    a: [
+        "Eine Möglichkeit, Leitungswasser zu nutzen und dadurch Einwegflaschen einzusparen.",
+        "Eine Anlage, die ausschließlich Regenwasser in Plastikflaschen abfüllt.",
+        "Ein Gerät, das den Wasserverbrauch grundsätzlich erhöht.",
+        "Eine Methode, um Wasser durch Einwegbecher zu ersetzen."
+    ],
+    correct: 0
+},
+
+
+/* =====================================================
+   MITTEL – 33 FRAGEN
+   ===================================================== */
+
+{
+    difficulty: "mittel",
+    q: "Warum ist der Overshoot Day in verschiedenen Ländern unterschiedlich früh?",
+    a: [
+        "Weil überall unterschiedliche Kalender verwendet werden.",
+        "Weil sich Ressourcenverbrauch und Lebensweise der Länder unterscheiden.",
+        "Weil die Erde in verschiedenen Ländern unterschiedlich schnell rotiert.",
+        "Weil der Tag ausschließlich von der Anzahl der Einwohner abhängt."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum werden Wirtschaft, Gesellschaft und Umwelt als drei Säulen der Nachhaltigkeit betrachtet?",
+    a: [
+        "Weil jede nachhaltige Entscheidung nur einen dieser Bereiche betreffen darf.",
+        "Weil wirtschaftliche Ziele immer wichtiger sind als Umweltziele.",
+        "Weil langfristige Entwicklung diese Bereiche gemeinsam berücksichtigen sollte.",
+        "Weil Umweltfragen ausschließlich wirtschaftlich gelöst werden können."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum kann Rindfleisch einen hohen Klimafußabdruck haben?",
+    a: [
+        "Weil Rinder ausschließlich mit importiertem Getreide gefüttert werden.",
+        "Weil Rindfleisch immer per Flugzeug transportiert wird.",
+        "Weil Rinder keine pflanzliche Nahrung aufnehmen können.",
+        "Unter anderem wegen Methanemissionen, Futtermittelanbau und Flächenbedarf."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum ist der Transportweg eines Lebensmittels für dessen Umweltwirkung relevant?",
+    a: [
+        "Längere Transporte können zusätzlichen Energieverbrauch und Emissionen verursachen.",
+        "Weil Lebensmittel während jedes Transports automatisch schlechter werden.",
+        "Weil regionale Lebensmittel grundsätzlich ohne Energie produziert werden.",
+        "Weil Transportwege den Wasserverbrauch eines Produkts vollständig ersetzen."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum können unverpackte Lebensmittel bei der Müllvermeidung helfen?",
+    a: [
+        "Sie benötigen grundsätzlich keine landwirtschaftliche Fläche.",
+        "Bei ihnen kann Verpackungsmaterial eingespart werden.",
+        "Sie verursachen automatisch keine CO₂-Emissionen.",
+        "Sie müssen nicht transportiert werden."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "mittel",
+    q: "Was ist ein Smart Grid?",
+    a: [
+        "Ein Stromnetz, das nur mit Kohlekraftwerken funktioniert.",
+        "Ein Netz, das Strom ausschließlich von privaten Haushalten bezieht.",
+        "Ein intelligentes Stromnetz, das Erzeugung, Verbrauch und Speicherung besser aufeinander abstimmen kann.",
+        "Ein Stromnetz, das erneuerbare Energien grundsätzlich ausschließt."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum ist ein intelligentes Stromnetz besonders bei erneuerbaren Energien hilfreich?",
+    a: [
+        "Weil Wind und Sonne unabhängig vom Wetter immer gleich viel Strom liefern.",
+        "Weil erneuerbare Energien keine Speicher benötigen können.",
+        "Weil Stromverbrauch nur nachts stattfindet.",
+        "Weil die Stromerzeugung beispielsweise von Sonne und Wind zeitlich schwankt."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "mittel",
+    q: "Welche Kombination nennt ausschließlich erneuerbare Energiequellen?",
+    a: [
+        "Wind, Sonne und Wasserkraft",
+        "Braunkohle, Erdöl und Wind",
+        "Erdgas, Solarenergie und Kohle",
+        "Erdöl, Erdgas und Biomasse"
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum kann es sinnvoll sein, elektrische Geräte vollständig auszuschalten statt sie im Stand-by zu lassen?",
+    a: [
+        "Stand-by erhöht grundsätzlich die Leistung des Geräts.",
+        "Auch im Stand-by kann ein Gerät weiterhin Energie verbrauchen.",
+        "Ausgeschaltete Geräte verbrauchen mehr Strom als eingeschaltete.",
+        "Stand-by verhindert automatisch jede Form von Energieverlust."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum kann Stoßlüften energiesparender sein als dauerhaft gekippte Fenster?",
+    a: [
+        "Beim Stoßlüften gelangt überhaupt keine Außenluft ins Gebäude.",
+        "Gekippte Fenster verbrauchen grundsätzlich keinen Strom.",
+        "Beim kurzen, weiten Öffnen kann die Luft schnell ausgetauscht werden, ohne den Raum unnötig lange auszukühlen.",
+        "Stoßlüften funktioniert nur im Sommer."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum ist der Gütertransport auf der Schiene häufig eine Alternative zum Straßengüterverkehr?",
+    a: [
+        "Züge benötigen grundsätzlich keine Energie.",
+        "Schienenverkehr kann Güter mit vergleichsweise geringerem Energie- und Emissionsaufwand transportieren.",
+        "Lkw dürfen auf Schienen nicht fahren.",
+        "Schienenverkehr ist immer schneller als jeder Lkw."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "mittel",
+    q: "Was ist mit „aktiver Mobilität“ gemeint?",
+    a: [
+        "Fortbewegung aus eigener Muskelkraft, zum Beispiel zu Fuß oder mit dem Fahrrad.",
+        "Die Nutzung möglichst großer Fahrzeuge.",
+        "Die ausschließliche Nutzung von Flugzeugen.",
+        "Das Fahren mit einem Auto im Stand-by-Modus."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum sind Elektroautos nicht automatisch völlig ohne Umweltwirkung?",
+    a: [
+        "Weil sie während der Fahrt immer große Mengen Abgas ausstoßen.",
+        "Weil unter anderem Batterieproduktion und Stromerzeugung berücksichtigt werden müssen.",
+        "Weil sie ausschließlich mit Erdöl betrieben werden.",
+        "Weil Elektromotoren grundsätzlich mehr CO₂ ausstoßen als Dieselmotoren."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum kann eine Schulwegkarte beim Thema Verkehr helfen?",
+    a: [
+        "Sie ersetzt den gesamten öffentlichen Nahverkehr.",
+        "Sie zeigt nur die Entfernung zwischen Schule und Stadtzentrum.",
+        "Sie kann gefährliche oder besonders belastete Stellen auf Schulwegen sichtbar machen.",
+        "Sie verhindert automatisch jeden Autoverkehr."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum ist Lebensmittelverschwendung ein Nachhaltigkeitsproblem?",
+    a: [
+        "Weil weggeworfene Lebensmittel niemals transportiert wurden.",
+        "Weil Lebensmittelabfälle grundsätzlich keine Ressourcen enthalten.",
+        "Weil nur die Verpackung und nicht die Herstellung eine Rolle spielt.",
+        "Weil für Herstellung, Transport und Verarbeitung Ressourcen und Energie eingesetzt wurden, obwohl das Lebensmittel nicht genutzt wird."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum ist das Mindesthaltbarkeitsdatum nicht automatisch ein Wegwerfdatum?",
+    a: [
+        "Es beschreibt vor allem, bis wann der Hersteller bestimmte Eigenschaften garantiert; ein Produkt kann danach noch genießbar sein.",
+        "Nach diesem Datum sind alle Lebensmittel gesetzlich gefährlich.",
+        "Das Datum betrifft ausschließlich die Verpackung.",
+        "Lebensmittel werden an diesem Tag grundsätzlich giftig."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "mittel",
+    q: "Wie gelangt Plastik häufig von Land in die Meere?",
+    a: [
+        "Nur durch absichtliches Versenken von Müllschiffen.",
+        "Unter anderem über Flüsse und Abflüsse.",
+        "Ausschließlich durch Vulkanausbrüche.",
+        "Nur durch natürliche Gezeiten."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "mittel",
+    q: "Was kann mit größeren Plastikteilen im Meer passieren?",
+    a: [
+        "Sie verschwinden innerhalb weniger Tage vollständig.",
+        "Sie werden immer zu ungefährlichem Sand.",
+        "Sie können zerfallen und dabei kleinere Kunststoffteilchen bilden.",
+        "Sie werden von Meerestieren vollständig verdaut."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "mittel",
+    q: "Was ist der Great Pacific Garbage Patch?",
+    a: [
+        "Eine künstlich errichtete Recyclinganlage auf dem Meer.",
+        "Ein Schutzgebiet ohne menschliche Nutzung.",
+        "Ein einzelner riesiger Müllberg, der vollständig aus festem Plastik besteht.",
+        "Ein großflächiger Bereich im Pazifik, in dem sich besonders viel schwimmender Müll und Plastik sammelt."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum kann Mülltrennung allein das Plastikproblem nicht vollständig lösen?",
+    a: [
+        "Weil nicht jeder Kunststoff hochwertig recycelt werden kann und ein Teil anders behandelt wird.",
+        "Weil getrennte Abfälle niemals recycelt werden.",
+        "Weil Recycling grundsätzlich mehr Müll erzeugt als Wegwerfen.",
+        "Weil Plastik überhaupt nicht sortiert werden kann."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "mittel",
+    q: "Was unterscheidet Upcycling von einfachem Recycling?",
+    a: [
+        "Upcycling bedeutet, Materialien grundsätzlich zu verbrennen.",
+        "Beim Upcycling wird aus einem alten Material häufig ein neues Produkt mit zusätzlichem oder höherem Wert hergestellt.",
+        "Recycling und Upcycling sind immer exakt dasselbe.",
+        "Beim Upcycling werden nur neue Rohstoffe verwendet."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum sind wiederverwendbare Trinkflaschen für Schulen sinnvoll?",
+    a: [
+        "Sie machen Wasser automatisch sauberer.",
+        "Sie erhöhen den Verbrauch von Einwegplastik.",
+        "Sie können helfen, die Zahl der Einwegflaschen zu verringern.",
+        "Sie ersetzen grundsätzlich jede Form der Mülltrennung."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum wird Recyclingpapier im Zusammenhang mit Nachhaltigkeit empfohlen?",
+    a: [
+        "Es besteht immer vollständig aus neu gewonnenen Holzfasern.",
+        "Es muss nach jeder Benutzung entsorgt werden.",
+        "Es wird ausschließlich aus Plastik hergestellt.",
+        "Papier aus Altpapier kann den Bedarf an neuen Frischfasern verringern."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum haben die Ozeane eine große Bedeutung für die Weltwirtschaft?",
+    a: [
+        "Ein sehr großer Teil des Welthandels wird über den Seeweg abgewickelt.",
+        "Weil sämtliche Lebensmittel aus dem Meer stammen.",
+        "Weil alle Energie weltweit aus dem Meer gewonnen wird.",
+        "Weil die Ozeane ausschließlich als Tourismusgebiete genutzt werden."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "mittel",
+    q: "Welche Folge kann Überfischung langfristig haben?",
+    a: [
+        "Fischbestände wachsen automatisch schneller.",
+        "Bestände können sich nicht ausreichend erholen und zurückgehen.",
+        "Die Artenvielfalt nimmt immer zu.",
+        "Der Fischfang wird dadurch grundsätzlich nachhaltiger."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum können moderne Sonargeräte die Überfischung verstärken?",
+    a: [
+        "Sie verhindern grundsätzlich, dass Fische gefunden werden.",
+        "Sie können Fischschwärme gezielter auffindbar machen und dadurch den Fang erleichtern.",
+        "Sie ersetzen alle Fischernetze durch natürliche Riffe.",
+        "Sie erhöhen automatisch die Fischbestände."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "mittel",
+    q: "Was sind Geisternetze?",
+    a: [
+        "Netze, die ausschließlich in Aquarien verwendet werden.",
+        "Fischernetze, die absichtlich zum Schutz von Meerestieren ausgelegt werden.",
+        "Netze, die nur in Süßwasser vorkommen.",
+        "Verlorene oder zurückgelassene Fischernetze, die weiterhin Tiere fangen können."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "mittel",
+    q: "Was versucht The Ocean Cleanup zu erreichen?",
+    a: [
+        "Plastikmüll aus Meeren und Flüssen zu entfernen.",
+        "Neue Fischfanggebiete zu erschließen.",
+        "Ölbohrungen in den Ozeanen auszubauen.",
+        "Den weltweiten Seeverkehr zu erhöhen."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "mittel",
+    q: "Welche Aussage beschreibt einen Zusammenhang zwischen Konsum und Umweltbelastung?",
+    a: [
+        "Nur die Nutzung eines Produkts verursacht Umweltbelastungen.",
+        "Für Produkte werden unter anderem Rohstoffe, Energie und Wasser benötigt.",
+        "Konsum hat nur dann Auswirkungen, wenn ein Produkt aus Plastik besteht.",
+        "Ein neues Produkt verursacht grundsätzlich keine Umweltbelastung."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "mittel",
+    q: "Was bedeutet Suffizienz im Zusammenhang mit Nachhaltigkeit?",
+    a: [
+        "Möglichst viele Produkte mit neuer Technik zu ersetzen.",
+        "Den Energieverbrauch ausschließlich durch Windkraft zu decken.",
+        "Zu überlegen, was wirklich benötigt wird und welches Maß ausreichend ist.",
+        "Wirtschaftswachstum unabhängig vom Ressourcenverbrauch zu steigern."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum kann Reparieren nachhaltiger sein als Wegwerfen und Neukaufen?",
+    a: [
+        "Reparierte Produkte benötigen grundsätzlich keine Materialien.",
+        "Reparieren macht jedes Produkt automatisch klimaneutral.",
+        "Beim Reparieren wird immer mehr Energie verbraucht als bei der Herstellung.",
+        "Die Herstellung eines neuen Produkts und die dafür benötigten Rohstoffe können dadurch vermieden oder reduziert werden."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "mittel",
+    q: "Welche Aussage passt am besten zur Idee „global denken – lokal handeln“?",
+    a: [
+        "Globale Probleme können auch durch Veränderungen im eigenen Alltag beeinflusst werden.",
+        "Lokales Handeln ist bei globalen Problemen grundsätzlich wirkungslos.",
+        "Nur Regierungen können etwas für Nachhaltigkeit tun.",
+        "Nachhaltigkeit betrifft ausschließlich andere Länder."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "mittel",
+    q: "Warum können erneuerbare Energien beim Klimaschutz helfen?",
+    a: [
+        "Sie benötigen niemals Anlagen oder Rohstoffe.",
+        "Sie können Energie bereitstellen, ohne fossile Brennstoffe wie Kohle oder Erdgas zu verbrennen.",
+        "Sie erzeugen grundsätzlich keinerlei Umweltwirkungen.",
+        "Sie funktionieren unabhängig von natürlichen Bedingungen immer gleich."
+    ],
+    correct: 1
+},
+
+
+/* =====================================================
+   SCHWER – 33 FRAGEN
+   ===================================================== */
+
+{
+    difficulty: "schwer",
+    q: "Was zeigt der ökologische Fußabdruck insbesondere, wenn man ihn mit der biologischen Kapazität der Erde vergleicht?",
+    a: [
+        "Wie viele Menschen in einem Land leben können.",
+        "Wie viel Trinkwasser in einer Region vorhanden ist.",
+        "Ob der Ressourcenverbrauch eines Lebensstils innerhalb der regenerierbaren Kapazität liegt.",
+        "Wie groß die landwirtschaftliche Nutzfläche eines einzelnen Bauernhofs ist."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann der ökologische Fußabdruck nicht einfach mit dem CO₂-Ausstoß gleichgesetzt werden?",
+    a: [
+        "CO₂ spielt beim ökologischen Fußabdruck überhaupt keine Rolle.",
+        "Der ökologische Fußabdruck betrachtet ausschließlich Plastik.",
+        "Der CO₂-Ausstoß wird nur bei Flugreisen berücksichtigt.",
+        "Der ökologische Fußabdruck berücksichtigt neben Emissionen auch den Ressourcen- und Flächenbedarf eines Lebensstils."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "schwer",
+    q: "Welche Aussage beschreibt den Zusammenhang zwischen Wasserfußabdruck und virtuellem Wasser am treffendsten?",
+    a: [
+        "Der Wasserfußabdruck kann Wasser berücksichtigen, das bei der Herstellung von Gütern und Lebensmitteln benötigt wird.",
+        "Virtuelles Wasser bezeichnet ausschließlich Trinkwasser, das direkt aus dem Hahn kommt.",
+        "Der Wasserfußabdruck berücksichtigt nur den Wasserverbrauch beim Duschen.",
+        "Virtuelles Wasser existiert nur bei industriell hergestellten Kunststoffprodukten."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann der Konsum eines Produkts in Deutschland Wasserressourcen in einem anderen Land beeinflussen?",
+    a: [
+        "Wasser wird grundsätzlich über internationale Leitungen nach Deutschland transportiert.",
+        "Weil ein Teil der für Produkte benötigten Rohstoffe und Lebensmittel aus anderen Regionen stammt, in denen Wasser für deren Herstellung eingesetzt wird.",
+        "Weil Deutschland seinen gesamten Wasserverbrauch im Ausland deckt.",
+        "Weil virtuelles Wasser ausschließlich aus Flüssen in Deutschland stammt."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "schwer",
+    q: "Welche Aussage beschreibt den Gedanken der nachhaltigen Entwicklung am vollständigsten?",
+    a: [
+        "Umweltschutz soll wirtschaftliche Entwicklung vollständig ersetzen.",
+        "Die heutige Generation sollte möglichst viele Ressourcen nutzen, bevor sie knapp werden.",
+        "Entwicklung soll heutigen Bedürfnissen dienen, ohne die Möglichkeiten zukünftiger Generationen zu gefährden.",
+        "Nachhaltigkeit bedeutet, wirtschaftliches Wachstum grundsätzlich zu stoppen."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum können regionale Lebensmittel trotz eines kurzen Transportwegs trotzdem eine Umweltbelastung haben?",
+    a: [
+        "Regionale Lebensmittel sind immer besonders klimaschädlich.",
+        "Transport ist für Lebensmittel grundsätzlich bedeutungslos.",
+        "Regional erzeugte Produkte werden immer mit fossilen Energien hergestellt.",
+        "Auch Anbauweise, Energieeinsatz, Flächennutzung und Produktionsbedingungen beeinflussen die Umweltwirkung."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann Rindfleisch gleichzeitig durch Methanemissionen und Flächennutzung zum Klimaproblem beitragen?",
+    a: [
+        "Rinder können bei ihrer Verdauung Methan freisetzen, während für Haltung und Futtermittelproduktion große Flächen benötigt werden können.",
+        "Methan entsteht nur bei der Verarbeitung von Rindfleisch und nicht bei der Tierhaltung.",
+        "Die Flächennutzung spielt bei tierischen Lebensmitteln grundsätzlich keine Rolle.",
+        "Rinder verursachen ausschließlich durch den Transport zum Supermarkt Emissionen."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann eine vegetarische oder vegane Ernährung die Umweltbelastung reduzieren, ohne dass dadurch automatisch jedes Lebensmittel nachhaltig wird?",
+    a: [
+        "Pflanzliche Lebensmittel benötigen grundsätzlich keinerlei Wasser.",
+        "Auch pflanzliche Produkte können abhängig von Anbau, Transport, Verarbeitung und Herkunft unterschiedliche Umweltwirkungen haben.",
+        "Vegetarische Ernährung verhindert automatisch jede Form von Lebensmittelverschwendung.",
+        "Vegane Produkte werden grundsätzlich ohne Energie hergestellt."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "schwer",
+    q: "Welche Rolle kann ein Smart Grid beim Ausbau von Wind- und Solarenergie übernehmen?",
+    a: [
+        "Es verhindert, dass erneuerbare Energie ins Stromnetz eingespeist wird.",
+        "Es sorgt dafür, dass Strom immer ausschließlich aus einer einzigen Quelle kommt.",
+        "Es kann schwankende Erzeugung, Verbrauch und Speicher besser miteinander koordinieren.",
+        "Es ersetzt sämtliche Stromspeicher durch fossile Kraftwerke."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist die Speicherung von Strom bei erneuerbaren Energien besonders relevant?",
+    a: [
+        "Strom aus Sonne und Wind kann nur im Winter erzeugt werden.",
+        "Erneuerbare Energien benötigen grundsätzlich mehr Stromspeicher als fossile Kraftwerke.",
+        "Strom kann grundsätzlich nicht direkt verbraucht werden.",
+        "Erzeugung und Verbrauch müssen nicht immer zeitlich zusammenfallen."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "schwer",
+    q: "Was ist ein zentraler Unterschied zwischen einem Plusenergiehaus und einem gewöhnlichen energieeffizienten Gebäude?",
+    a: [
+        "Ein Plusenergiehaus kann über das Jahr betrachtet mehr Energie erzeugen, als es selbst verbraucht.",
+        "Ein Plusenergiehaus benötigt grundsätzlich überhaupt keine Energie.",
+        "Ein Plusenergiehaus darf keine erneuerbaren Energien nutzen.",
+        "Ein energieeffizientes Gebäude verbraucht immer mehr Energie als ein Plusenergiehaus."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist die Energieversorgung eines Haushalts nicht nur vom Stromverbrauch abhängig?",
+    a: [
+        "Haushalte benötigen ausschließlich Strom.",
+        "Auch Raumwärme und Warmwasser können einen großen Anteil des Energieverbrauchs ausmachen.",
+        "Warmwasser benötigt grundsätzlich keine Energie.",
+        "Raumwärme entsteht automatisch durch elektrische Geräte."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann die Verlagerung von Güterverkehr auf die Schiene eine Klimaschutzmaßnahme sein?",
+    a: [
+        "Weil Züge keine Energie benötigen.",
+        "Weil jeder Zug grundsätzlich leer fährt.",
+        "Weil pro transportierter Gütermenge und Strecke der Energie- und Emissionsaufwand günstiger sein kann als beim Lkw.",
+        "Weil Lkw auf Straßen grundsätzlich keine Güter transportieren dürfen."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist die Aussage „Ein Elektroauto fährt emissionsfrei“ nur mit einer Einschränkung richtig?",
+    a: [
+        "Elektroautos stoßen während der Fahrt immer mehr Abgase aus als Benzinautos.",
+        "Elektroautos besitzen keinen Motor.",
+        "Elektroautos können nur mit Diesel betrieben werden.",
+        "Während der Fahrt entstehen keine direkten Abgase aus einem Verbrennungsmotor, aber Herstellung, Batterie und Stromerzeugung verursachen Umweltwirkungen."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann die Wahl des Verkehrsmittels für den Klimaschutz eine größere Rolle spielen als nur die zurückgelegte Entfernung?",
+    a: [
+        "Unterschiedliche Verkehrsmittel können pro Person und Strecke sehr unterschiedliche Energieverbräuche und Emissionen verursachen.",
+        "Die Entfernung spielt bei Verkehr überhaupt keine Rolle.",
+        "Alle Verkehrsmittel verursachen pro Kilometer gleich viele Emissionen.",
+        "Nur Fahrräder haben überhaupt einen Energieverbrauch."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist Lebensmittelverschwendung auch dann problematisch, wenn ein Lebensmittel biologisch abbaubar ist?",
+    a: [
+        "Biologisch abbaubare Lebensmittel können keine Ressourcen verbrauchen.",
+        "Für das Lebensmittel wurden bereits Fläche, Wasser, Energie und Arbeit eingesetzt, obwohl es nicht gegessen wird.",
+        "Biologisch abbaubare Lebensmittel dürfen nicht kompostiert werden.",
+        "Lebensmittelabfälle enthalten grundsätzlich kein Wasser."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist „Mehr Recycling“ allein keine vollständige Lösung für die Wegwerfgesellschaft?",
+    a: [
+        "Recycling kann grundsätzlich keinen einzigen Rohstoff einsparen.",
+        "Recycling verhindert automatisch jede neue Produktion.",
+        "Es ist zusätzlich wichtig, Abfälle möglichst gar nicht erst entstehen zu lassen und Produkte länger zu nutzen.",
+        "Recycling funktioniert nur bei Glas und Papier."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "schwer",
+    q: "Welche Reihenfolge entspricht am ehesten dem Grundgedanken einer Abfallvermeidung?",
+    a: [
+        "Kaufen – wegwerfen – verbrennen – neu kaufen",
+        "Verbrennen – kaufen – reparieren – entsorgen",
+        "Recyceln – neu kaufen – wegwerfen – vermeiden",
+        "Vermeiden – wiederverwenden – reparieren – recyceln, wenn nötig"
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist Mikroplastik besonders problematisch für marine Ökosysteme?",
+    a: [
+        "Sehr kleine Kunststoffteilchen können von Organismen aufgenommen und über Nahrungsketten weitergegeben werden.",
+        "Mikroplastik besteht ausschließlich aus natürlichen Mineralien.",
+        "Mikroplastik kann nur an Land vorkommen.",
+        "Mikroplastik wird von allen Meerestieren vollständig verdaut."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum können Plastikprodukte für Meerestiere auf zwei unterschiedliche Arten gefährlich sein?",
+    a: [
+        "Plastik verursacht ausschließlich Veränderungen der Wassertemperatur.",
+        "Tiere können Plastik fressen oder sich darin verfangen beziehungsweise darin eingeschlossen werden.",
+        "Plastik wirkt ausschließlich auf Pflanzen.",
+        "Plastik ist nur für Fische gefährlich, nicht für Vögel oder Meeressäuger."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum sind Geisternetze besonders problematisch?",
+    a: [
+        "Sie dienen als sichere künstliche Lebensräume für alle Meerestiere.",
+        "Sie werden innerhalb weniger Tage von Mikroorganismen vollständig zersetzt.",
+        "Sie können lange Zeit unkontrolliert weiterfangen und dadurch Tiere töten, obwohl niemand mehr mit ihnen fischt.",
+        "Sie kommen ausschließlich in kleinen Süßwasserseen vor."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "schwer",
+    q: "Welche Verbindung besteht zwischen Überfischung und moderner Ortungstechnik?",
+    a: [
+        "Ortungstechnik verhindert grundsätzlich den Fang großer Fischschwärme.",
+        "Sonargeräte können nur an Land eingesetzt werden.",
+        "Moderne Technik macht Fischbestände automatisch größer.",
+        "Effizientere Ortung kann den Fang großer Mengen erleichtern und dadurch den Druck auf Bestände erhöhen."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist die wirtschaftliche Bedeutung der Meere gleichzeitig ein Grund für ihren Schutz?",
+    a: [
+        "Weil Handel, Fischerei, Tourismus und Energiegewinnung von funktionsfähigen Meeresräumen profitieren.",
+        "Weil die Meere nur wirtschaftlich genutzt werden können, wenn sie vollständig verschmutzt sind.",
+        "Weil wirtschaftliche Nutzung grundsätzlich keinen Einfluss auf Ökosysteme hat.",
+        "Weil der Welthandel unabhängig von den Meeren funktioniert."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann eine Ölpest langfristige Folgen für ein Meeresökosystem haben?",
+    a: [
+        "Öl verschwindet grundsätzlich innerhalb weniger Stunden.",
+        "Öl kann Tiere direkt schädigen und Lebensräume beeinträchtigen, sodass sich Auswirkungen über längere Zeit zeigen können.",
+        "Öl ist für Meerestiere eine wichtige natürliche Nahrung.",
+        "Öl erhöht automatisch die Artenvielfalt."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "schwer",
+    q: "Was ist ein wichtiger Unterschied zwischen dem ökologischen Fußabdruck und dem ökologischen Rucksack?",
+    a: [
+        "Beide Begriffe beschreiben ausschließlich den Wasserverbrauch.",
+        "Der ökologische Fußabdruck beschreibt nur das Gewicht eines Produkts.",
+        "Der ökologische Rucksack betrachtet unter anderem die gesamten Materialmengen, die zur Herstellung, Nutzung und Entsorgung eines Produkts bewegt oder benötigt werden.",
+        "Der ökologische Rucksack beschreibt ausschließlich die Fläche eines Landes."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann ein Smartphone einen viel größeren ökologischen Rucksack haben als sein tatsächliches Gewicht?",
+    a: [
+        "Weil Smartphones während der Nutzung schwerer werden.",
+        "Weil Smartphones grundsätzlich aus Wasser bestehen.",
+        "Weil das Gewicht des Smartphones falsch gemessen wird.",
+        "Weil für Rohstoffgewinnung, Produktion, Transport und Entsorgung wesentlich mehr Material bewegt werden kann als das fertige Gerät wiegt."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum gehören die 17 Nachhaltigkeitsziele nicht ausschließlich zum Umweltschutz?",
+    a: [
+        "Weil sie Umwelt, soziale Fragen, wirtschaftliche Entwicklung und globale Zusammenarbeit miteinander verbinden.",
+        "Weil die Ziele ausschließlich wirtschaftliches Wachstum fördern.",
+        "Weil die Ziele keinerlei Bezug zu Umweltfragen haben.",
+        "Weil die Ziele nur für Entwicklungsländer gelten."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "schwer",
+    q: "Welche Aussage zeigt den Zusammenhang zwischen den drei Nachhaltigkeitssäulen?",
+    a: [
+        "Umwelt und Wirtschaft dürfen bei nachhaltigen Entscheidungen niemals gemeinsam betrachtet werden.",
+        "Eine Maßnahme kann nur dann nachhaltig sein, wenn ökologische, soziale und wirtschaftliche Folgen gemeinsam betrachtet werden.",
+        "Soziale Fragen sind für Nachhaltigkeit unwichtig.",
+        "Wirtschaftliche Interessen müssen bei jeder Entscheidung Vorrang vor Umwelt und Gesellschaft haben."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann Konsumverhalten einen Einfluss auf Umweltbelastungen haben, obwohl eine einzelne Person nur wenig verbraucht?",
+    a: [
+        "Einzelpersonen haben grundsätzlich keinen Einfluss auf Märkte.",
+        "Produkte werden unabhängig von der Nachfrage immer gleich produziert.",
+        "Viele individuelle Kaufentscheidungen können zusammengenommen die Nachfrage nach Produkten und damit Produktionsweisen beeinflussen.",
+        "Nur staatliche Gesetze können Produktionsmengen verändern."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist die Idee „Reparieren statt Wegwerfen“ auch eine Form von Ressourcenschutz?",
+    a: [
+        "Reparieren erhöht automatisch die Rohstoffgewinnung.",
+        "Reparieren verhindert grundsätzlich jede weitere Nutzung eines Produkts.",
+        "Reparierte Produkte müssen immer vollständig neu produziert werden.",
+        "Die Lebensdauer eines Produkts kann verlängert werden, wodurch die Herstellung eines Ersatzprodukts später nötig wird."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "schwer",
+    q: "Welche Aussage beschreibt Greenwashing am treffendsten?",
+    a: [
+        "Ein Unternehmen stellt seine Produkte oder sein Handeln umweltfreundlicher dar, als es tatsächlich begründet ist.",
+        "Ein Unternehmen verbessert nachweisbar seine Umweltbilanz.",
+        "Eine Schule pflanzt Bäume auf ihrem Schulhof.",
+        "Eine Stadt baut eine neue Fahrradstraße."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum können Karikaturen zum Thema Klimawandel besonders wirkungsvoll sein?",
+    a: [
+        "Sie ersetzen wissenschaftliche Messungen vollständig.",
+        "Durch Übertreibung und Humor können sie gesellschaftliche Probleme oder Widersprüche deutlich sichtbar machen.",
+        "Sie zeigen immer exakt messbare Klimadaten.",
+        "Sie dürfen keine persönliche Meinung enthalten."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist die Aussage „Regional ist immer nachhaltig“ zu pauschal?",
+    a: [
+        "Regionale Produkte sind grundsätzlich schlechter als importierte.",
+        "Die Entfernung ist für Umweltfragen immer bedeutungslos.",
+        "Neben der Herkunft spielen beispielsweise Produktionsweise, Energieeinsatz, Saison und Verpackung eine Rolle.",
+        "Nachhaltigkeit hängt ausschließlich vom Preis eines Produkts ab."
+    ],
+    correct: 2
+},
+
+{
+    difficulty: "schwer",
+    q: "Welche Aussage fasst das Prinzip „Suffizienz“ am besten zusammen?",
+    a: [
+        "Möglichst viele technische Geräte durch neue Modelle ersetzen.",
+        "Den Ressourcenverbrauch ausschließlich durch Recycling ausgleichen.",
+        "Wirtschaftliches Wachstum unabhängig vom Verbrauch weiter steigern.",
+        "Hinterfragen, was tatsächlich benötigt wird, und den Verbrauch auf ein sinnvolles Maß begrenzen."
+    ],
+    correct: 3
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum ist Nachhaltigkeit nicht nur eine Aufgabe für einzelne Verbraucher?",
+    a: [
+        "Auch Unternehmen, Politik, Städte und andere gesellschaftliche Akteure beeinflussen Produktionsweisen, Infrastruktur und Regeln.",
+        "Einzelpersonen dürfen keine nachhaltigen Entscheidungen treffen.",
+        "Unternehmen haben keinen Einfluss auf Umweltbelastungen.",
+        "Politik spielt bei Nachhaltigkeit grundsätzlich keine Rolle."
+    ],
+    correct: 0
+},
+
+{
+    difficulty: "schwer",
+    q: "Welche Aussage verbindet Verkehr und Energie am sinnvollsten?",
+    a: [
+        "Verkehr hat keinen Zusammenhang mit Energieverbrauch.",
+        "Die Wahl des Verkehrsmittels beeinflusst sowohl den Energieverbrauch als auch die entstehenden Emissionen.",
+        "Nur Flugzeuge verbrauchen Energie.",
+        "Fahrradfahren benötigt mehr fossile Energie als Autofahren."
+    ],
+    correct: 1
+},
+
+{
+    difficulty: "schwer",
+    q: "Warum kann die Vermeidung von Einwegprodukten oft sinnvoller sein als ausschließliches Recycling?",
+    a: [
+        "Recycling ist bei allen Materialien unmöglich.",
+        "Einwegprodukte bestehen grundsätzlich aus natürlichen Rohstoffen.",
+        "Wenn ein Produkt gar nicht erst hergestellt oder weggeworfen werden muss, können Ressourcen und Energie für Herstellung und Entsorgung eingespart werden.",
+        "Mehrwegprodukte benötigen immer mehr Rohstoffe als Einwegprodukte."
+    ],
+    correct: 2
+}
+
+];
+
+
+/* =====================================================
+   SPIELLOGIK
+   ===================================================== */
+
+let currentDifficulty = "";
+let currentQuestion = null;
+let remainingQuestions = [];
+
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const endScreen = document.getElementById("endScreen");
+
+const questionCard = document.getElementById("questionCard");
+const revealButton = document.getElementById("revealButton");
+const questionText = document.getElementById("questionText");
+const answersBox = document.getElementById("answers");
+const feedback = document.getElementById("feedback");
+const nextButton = document.getElementById("nextButton");
+const difficultyLabel = document.getElementById("difficultyLabel");
+
+
+/*
+   Mischt ein Array nach Fisher-Yates.
+*/
+function shuffle(array) {
+
+    const copy = [...array];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+
+    return copy;
+}
+
+
+/*
+   Startet eine neue Runde.
+*/
+function startGame(difficulty) {
+
+    currentDifficulty = difficulty;
+
+    remainingQuestions = questions.filter(function(question) {
+        return question.difficulty === difficulty;
+    });
+
+    remainingQuestions = shuffle(remainingQuestions);
+
+    startScreen.classList.remove("active");
+    endScreen.classList.remove("active");
+    quizScreen.classList.add("active");
+
+    setDifficultyLabel();
+
+    loadQuestion();
+}
+
+
+/*
+   Zeigt die Farbe und Bezeichnung der Schwierigkeit.
+*/
+function setDifficultyLabel() {
+
+    difficultyLabel.className = "difficulty-label";
+
+    if (currentDifficulty === "leicht") {
+
+        difficultyLabel.classList.add("easy-label");
+        difficultyLabel.textContent = "🟢 Leicht · 1 Punkt";
+
+    } else if (currentDifficulty === "mittel") {
+
+        difficultyLabel.classList.add("medium-label");
+        difficultyLabel.textContent = "🟡 Mittel · 2 Punkte";
+
+    } else {
+
+        difficultyLabel.classList.add("hard-label");
+        difficultyLabel.textContent = "🔴 Schwer · 3 Punkte";
+    }
+}
+
+
+/*
+   Lädt eine neue Karte.
+*/
+function loadQuestion() {
+
+    if (remainingQuestions.length === 0) {
+
+        quizScreen.classList.remove("active");
+        endScreen.classList.add("active");
+
+        return;
+    }
+
+    currentQuestion = remainingQuestions.pop();
+
+    questionCard.classList.remove("flipped");
+
+    feedback.textContent = "";
+    feedback.className = "feedback";
+
+    nextButton.classList.add("hidden");
+
+    questionText.textContent = currentQuestion.q;
+
+    answersBox.innerHTML = "";
+
+    /*
+       Antwortmöglichkeiten werden jedes Mal neu gemischt.
+       Dadurch ist die richtige Antwort nicht vorhersehbar.
+    */
+
+    const answerObjects = currentQuestion.a.map(function(text, index) {
+
+        return {
+            text: text,
+            correct: index === currentQuestion.correct
+        };
+
+    });
+
+    const shuffledAnswers = shuffle(answerObjects);
+
+    shuffledAnswers.forEach(function(answer, index) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "answer";
+
+        button.textContent =
+            String.fromCharCode(65 + index) + ") " + answer.text;
+
+        button.addEventListener("click", function() {
+
+            checkAnswer(answer.correct, button, shuffledAnswers);
+
+        });
+
+        answersBox.appendChild(button);
+    });
+}
+
+
+/*
+   Karte aufdecken.
+*/
+function revealCard() {
+
+    questionCard.classList.add("flipped");
+}
+
+
+/*
+   Antwort überprüfen.
+*/
+function checkAnswer(isCorrect, selectedButton, allAnswers) {
+
+    const buttons = answersBox.querySelectorAll(".answer");
+
+    buttons.forEach(function(button) {
+
+        button.disabled = true;
+
+    });
+
+
+    if (isCorrect) {
+
+        selectedButton.classList.add("correct");
+
+        let points = 1;
+
+        if (currentDifficulty === "mittel") {
+            points = 2;
+        }
+
+        if (currentDifficulty === "schwer") {
+            points = 3;
+        }
+
+        feedback.className = "feedback correct";
+
+        feedback.innerHTML =
+            "✓ Richtig! <strong>+" + points +
+            " Punkt" + (points > 1 ? "e" : "") +
+            "</strong><br>" +
+            "Ihr könnt entsprechend viele Felder auf dem Spielbrett weiterziehen.";
+
+    } else {
+
+        selectedButton.classList.add("wrong");
+
+        /*
+           Richtige Antwort hervorheben.
+        */
+
+        buttons.forEach(function(button, index) {
+
+            if (allAnswers[index].correct) {
+
+                button.classList.add("correct");
+
+            }
+
+        });
+
+        feedback.className = "feedback wrong";
+
+        feedback.innerHTML =
+            "✗ Leider falsch.<br>" +
+            "Die grün markierte Antwort ist richtig.";
+    }
+
+    nextButton.classList.remove("hidden");
+}
+
+
+/*
+   Nächste Karte.
+*/
+function nextQuestion() {
+
+    loadQuestion();
+}
+
+
+/*
+   Zurück zum Startbildschirm.
+*/
+function backToStart() {
+
+    currentDifficulty = "";
+    currentQuestion = null;
+    remainingQuestions = [];
+
+    quizScreen.classList.remove("active");
+    endScreen.classList.remove("active");
+    startScreen.classList.add("active");
+
+    questionCard.classList.remove("flipped");
+}
+
+
+/*
+   Wichtig für Smartphones:
+   Der Button funktioniert sowohl per Klick als auch per Touch.
+*/
+revealButton.addEventListener("click", function(event) {
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    revealCard();
+
+});
+
+
+/*
+   Zusätzlich kann man direkt auf die Karte tippen,
+   um sie aufzudecken.
+*/
+questionCard.addEventListener("click", function(event) {
+
+    if (!questionCard.classList.contains("flipped")) {
+
+        if (
+            event.target === questionCard ||
+            event.target.closest(".card-front")
+        ) {
+
+            revealCard();
+
+        }
+
+    }
+
+});
+
+
+/*
+   Verhindert versehentliches Absenden bei Touch-Geräten.
+*/
+document.addEventListener("touchstart", function() {}, {
+    passive: true
+});
+
+</script>
+
+</body>
+</html>
